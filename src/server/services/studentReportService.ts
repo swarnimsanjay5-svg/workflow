@@ -5,13 +5,13 @@ import {
   computeFeeStatus,
   computeOverallAcademicSummary,
   todayIstDate,
-} from '../../shared/coachflowRules.ts';
+} from '../../shared/coachflowRules.js';
 import type {
   ClassStatus,
   OverallReportTestRow,
   OverallStudentReport,
   ResultStatus,
-} from '../../shared/types.ts';
+} from '../../shared/types.js';
 
 export async function buildOverallStudentReport(params: {
   admin: SupabaseClient;

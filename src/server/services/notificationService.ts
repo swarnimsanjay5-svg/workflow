@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { UserRole } from '../../shared/types.ts';
+import type { UserRole } from '../../shared/types.js';
 
 export async function createNotification(
   admin: SupabaseClient,

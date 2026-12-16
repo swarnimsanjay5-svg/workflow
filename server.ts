@@ -3,39 +3,20 @@ import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
-import { authRouter } from './src/server/routes/authRoutes.ts';
-import { ownerRouter } from './src/server/routes/ownerRoutes.ts';
-import { studentRouter } from './src/server/routes/studentRoutes.ts';
-import { teacherRouter } from './src/server/routes/teacherRoutes.ts';
+import { createApiApp } from './src/server/createApiApp.js';
 import {
   renewMonthlyFeeCycles,
   runAutomatedFeeReminderCheck,
-} from './src/server/services/feeReminderService.ts';
-import { getSupabaseEnvStatus } from './src/server/supabaseAdmin.ts';
+} from './src/server/services/feeReminderService.js';
+import { getSupabaseEnvStatus } from './src/server/supabaseAdmin.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 async function startServer() {
-  const app = express();
+  const app = createApiApp();
   const port = Number(process.env.PORT || 3000);
   const isProd = process.env.NODE_ENV === 'production';
-
-  app.set('trust proxy', 1);
-  app.use(express.json({ limit: '2mb' }));
-
-  app.get('/api/health', (_req, res) => {
-    const supabase = getSupabaseEnvStatus();
-    res.json({
-      status: 'ok',
-      supabaseConfigured: supabase.configured,
-    });
-  });
-
-  app.use('/api/auth', authRouter);
-  app.use('/api/owner', ownerRouter);
-  app.use('/api/teacher', teacherRouter);
-  app.use('/api/student', studentRouter);
 
   if (!isProd) {
     const vite = await createViteServer({
@@ -52,7 +33,7 @@ async function startServer() {
   }
 
   app.listen(port, '0.0.0.0', () => {
-    console.log(`CoachFlow server running on http://0.0.0.0:${port}`);
+    console.log(`Work Flow server running on http://0.0.0.0:${port}`);
 
     // Scheduled monthly fee cycle renewal & overdue reminder check (runs every 15 minutes)
     const runScheduledChecks = () => {
@@ -72,6 +53,6 @@ async function startServer() {
 }
 
 startServer().catch((err) => {
-  console.error('Failed to start CoachFlow server:', err);
+  console.error('Failed to start Work Flow server:', err);
   process.exit(1);
 });

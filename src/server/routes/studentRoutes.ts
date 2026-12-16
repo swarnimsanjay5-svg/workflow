@@ -6,14 +6,14 @@ import {
   daysUntilDue,
   inferBillingMonth,
   todayIstDate,
-} from '../../shared/coachflowRules.ts';
+} from '../../shared/coachflowRules.js';
 import {
   requireAuth,
   requireRole,
   type AuthenticatedRequest,
-} from '../authMiddleware.ts';
-import { renewMonthlyFeeCycles } from '../services/feeReminderService.ts';
-import { getSupabaseAdmin } from '../supabaseAdmin.ts';
+} from '../authMiddleware.js';
+import { renewMonthlyFeeCycles } from '../services/feeReminderService.js';
+import { getSupabaseAdmin } from '../supabaseAdmin.js';
 
 export const studentRouter = Router();
 

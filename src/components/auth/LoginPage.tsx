@@ -105,7 +105,7 @@ export function LoginPage() {
   const meta = PORTAL_META[selectedRole];
   const ActiveIcon = meta.icon;
 
-  const showSetupOption = Boolean(status && !status.hasOwner);
+  const showSetupOption = selectedRole === 'OWNER' && selectedTab !== 'DEMO';
   const supabaseMissing = Boolean(status && !status.supabaseConfigured);
   const schemaPending = Boolean(status && status.supabaseConfigured && !status.schemaReady);
 
@@ -621,7 +621,7 @@ export function LoginPage() {
 
                 {showSetupOption && (
                   <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5 text-xs text-slate-600 dark:border-[#182921] dark:text-zinc-400">
-                    <span>Setting up a new institute for the first time?</span>
+                    <span>New coaching institute or need an Owner account?</span>
                     <button
                       type="button"
                       onClick={() => {
@@ -630,7 +630,7 @@ export function LoginPage() {
                       }}
                       className="font-semibold text-indigo-600 hover:underline dark:text-[#00E599] whitespace-nowrap"
                     >
-                      Setup Owner Account
+                      Owner Sign Up / Register Institute
                     </button>
                   </div>
                 )}
@@ -640,12 +640,12 @@ export function LoginPage() {
                 <div className="flex items-center justify-between gap-4">
                   <div>
                     <h2 className="text-xl font-bold tracking-tight text-slate-950 dark:text-white">
-                      Initial Owner Account Setup
+                      Owner Sign Up — Register Your Institute
                     </h2>
                     <p className="mt-1 text-sm text-slate-600 dark:text-zinc-400">
-                      Creates your institute and primary owner login (
+                      Creates your coaching institute and assigns your unique Owner Login ID (e.g.{' '}
                       <span className="font-mono text-slate-900 dark:text-[#00E599]">OWN-001</span>).
-                      This option locks automatically once an owner exists.
+                      Sign in anytime with your email or Owner ID.
                     </p>
                   </div>
                 </div>

@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
-import type { AuthUserProfile, UserRole } from '../shared/types.ts';
-import { getSupabaseAdmin } from './supabaseAdmin.ts';
+import type { AuthUserProfile, UserRole } from '../shared/types.js';
+import { getSupabaseAdmin } from './supabaseAdmin.js';
 
 export interface AuthenticatedRequest extends Request {
   accessToken?: string;
@@ -49,7 +49,7 @@ export async function requireAuth(
       .single();
 
     if (profileError || !profileRow) {
-      res.status(403).json({ error: 'User profile is not provisioned in CoachFlow.' });
+      res.status(403).json({ error: 'User profile is not provisioned in Work Flow.' });
       return;
     }
 

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import {
   buildInternalAuthEmail,
   normalizeLoginId,
-} from '../../shared/authValidation.ts';
+} from '../../shared/authValidation.js';
 import {
   calculateAttendanceSummary,
   calculateRemainingBalance,
@@ -15,25 +15,25 @@ import {
   inferBillingMonth,
   todayIstDate,
   validateMeetUrl,
-} from '../../shared/coachflowRules.ts';
+} from '../../shared/coachflowRules.js';
 import {
   requireAuth,
   requireRole,
   type AuthenticatedRequest,
-} from '../authMiddleware.ts';
+} from '../authMiddleware.js';
 import {
   isMissingMonthlyPlanSchemaError,
   renewMonthlyFeeCycles,
   runAutomatedFeeReminderCheck,
-} from '../services/feeReminderService.ts';
+} from '../services/feeReminderService.js';
 import {
   createNotification,
   notifyBatchStudents,
   notifyInstituteOwners,
   recordAuditLog,
-} from '../services/notificationService.ts';
-import { buildOverallStudentReport } from '../services/studentReportService.ts';
-import { getSupabaseAdmin } from '../supabaseAdmin.ts';
+} from '../services/notificationService.js';
+import { buildOverallStudentReport } from '../services/studentReportService.js';
+import { getSupabaseAdmin } from '../supabaseAdmin.js';
 
 export const ownerRouter = Router();
 

@@ -47,13 +47,30 @@ export async function apiRequest<T>(
   try {
     const response = await fetch(path, { ...rest, headers });
     const text = await response.text();
-    const parsed = text ? (JSON.parse(text) as Record<string, unknown>) : null;
+    let parsed: Record<string, unknown> | null = null;
+    if (text) {
+      try {
+        parsed = JSON.parse(text) as Record<string, unknown>;
+      } catch {
+        parsed = null;
+      }
+    }
     if (!response.ok) {
       const errorMessage =
         parsed && typeof parsed.error === 'string'
           ? parsed.error
-          : `Request failed (${response.status})`;
+          : response.status === 404
+            ? 'Work Flow API endpoint (/api) was not found. Please ensure the backend/serverless function is deployed.'
+            : `Work Flow server error (${response.status}). Check your server environment variables and API logs.`;
       return { ok: false, status: response.status, data: null, error: errorMessage };
+    }
+    if (!parsed && text.trim()) {
+      return {
+        ok: false,
+        status: response.status,
+        data: null,
+        error: 'Unexpected non-JSON response from Work Flow API.',
+      };
     }
     return { ok: true, status: response.status, data: parsed as T, error: null };
   } catch {
@@ -61,7 +78,7 @@ export async function apiRequest<T>(
       ok: false,
       status: 0,
       data: null,
-      error: 'Network error communicating with CoachFlow server.',
+      error: 'Network error communicating with Work Flow server.',
     };
   }
 }

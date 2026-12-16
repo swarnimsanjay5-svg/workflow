@@ -3,14 +3,14 @@ import { z } from 'zod';
 import {
   normalizeLoginId,
   slugifyInstituteName,
-} from '../../shared/authValidation.ts';
-import type { AuthStatusResponse, UserRole } from '../../shared/types.ts';
-import { requireAuth, type AuthenticatedRequest } from '../authMiddleware.ts';
+} from '../../shared/authValidation.js';
+import type { AuthStatusResponse, UserRole } from '../../shared/types.js';
+import { requireAuth, type AuthenticatedRequest } from '../authMiddleware.js';
 import {
   createSupabaseAuthClient,
   getSupabaseAdmin,
   getSupabaseEnvStatus,
-} from '../supabaseAdmin.ts';
+} from '../supabaseAdmin.js';
 
 export const authRouter = Router();
 
@@ -130,11 +130,38 @@ authRouter.post('/bootstrap-owner', async (req, res) => {
       return;
     }
 
-    if ((ownerCount ?? 0) > 0) {
-      res.status(403).json({
-        error: 'An owner account already exists. Public registration is disabled.',
+    const { data: existingEmailProfile, error: emailLookupError } = await admin
+      .from('profiles')
+      .select('id')
+      .eq('auth_email', normalizedEmail)
+      .maybeSingle();
+
+    if (emailLookupError) {
+      console.error('Owner email check error:', emailLookupError);
+      res.status(500).json({
+        error: `Database schema check failed: ${emailLookupError.message}. Run 001_initial_schema.sql and 002_rls_policies.sql in Supabase SQL Editor.`,
       });
       return;
+    }
+
+    if (existingEmailProfile) {
+      res.status(409).json({
+        error: 'An account with this email is already registered. Please sign in on the Owner Login tab.',
+      });
+      return;
+    }
+
+    const { data: existingOwners } = await admin
+      .from('profiles')
+      .select('login_id')
+      .eq('role', 'OWNER');
+
+    const usedOwnerIds = new Set((existingOwners ?? []).map((row) => row.login_id));
+    let ownerSeq = Math.max(1, (ownerCount ?? 0) + 1);
+    let ownerLoginId = `OWN-${String(ownerSeq).padStart(3, '0')}`;
+    while (usedOwnerIds.has(ownerLoginId)) {
+      ownerSeq += 1;
+      ownerLoginId = `OWN-${String(ownerSeq).padStart(3, '0')}`;
     }
 
     const baseSlug = slugifyInstituteName(instituteName);
@@ -197,7 +224,6 @@ authRouter.post('/bootstrap-owner', async (req, res) => {
       return;
     }
 
-    const ownerLoginId = 'OWN-001';
     const { error: profileError } = await admin.from('profiles').insert({
       id: createdAuth.user.id,
       institute_id: institute.id,
@@ -286,48 +312,99 @@ authRouter.post('/login', async (req, res) => {
   const lowerIdentifier = trimmedIdentifier.toLowerCase();
 
   try {
-    let profileQuery = await admin
-      .from('profiles')
-      .select(
-        'id, institute_id, role, login_id, auth_email, full_name, phone, is_active, institutes ( id, name, slug, timezone, phone, email, address )',
-      )
-      .eq('login_id', normalizedId)
-      .maybeSingle();
+    let candidateRows: Array<{
+      id: string;
+      institute_id: string;
+      role: string;
+      login_id: string;
+      auth_email: string;
+      full_name: string;
+      phone: string | null;
+      is_active: boolean;
+      institutes:
+        | {
+            id: string;
+            name: string;
+            slug: string;
+            timezone: string;
+            phone: string | null;
+            email: string | null;
+            address: string | null;
+          }
+        | Array<{
+            id: string;
+            name: string;
+            slug: string;
+            timezone: string;
+            phone: string | null;
+            email: string | null;
+            address: string | null;
+          }>
+        | null;
+    }> = [];
 
-    if (!profileQuery.data && lowerIdentifier.includes('@')) {
-      profileQuery = await admin
+    if (lowerIdentifier.includes('@')) {
+      const { data: emailMatch } = await admin
         .from('profiles')
         .select(
           'id, institute_id, role, login_id, auth_email, full_name, phone, is_active, institutes ( id, name, slug, timezone, phone, email, address )',
         )
         .eq('auth_email', lowerIdentifier)
         .maybeSingle();
+      if (emailMatch) {
+        candidateRows = [emailMatch];
+      }
     }
 
-    const profileRow = profileQuery.data;
-    if (!profileRow) {
+    if (candidateRows.length === 0) {
+      const { data: idMatches } = await admin
+        .from('profiles')
+        .select(
+          'id, institute_id, role, login_id, auth_email, full_name, phone, is_active, institutes ( id, name, slug, timezone, phone, email, address )',
+        )
+        .eq('login_id', normalizedId)
+        .limit(10);
+      candidateRows = idMatches ?? [];
+    }
+
+    if (candidateRows.length === 0) {
       res.status(401).json({ error: 'Invalid credentials. Please check your ID and password.' });
       return;
     }
 
-    if (!profileRow.is_active) {
-      res.status(403).json({ error: 'This account is inactive. Contact your institute owner.' });
-      return;
-    }
+    const activePortalMatches = candidateRows.filter(
+      (row) => row.is_active && row.role === portalRole,
+    );
 
-    if (profileRow.role !== portalRole) {
+    if (activePortalMatches.length === 0) {
+      const firstRow = candidateRows[0];
+      if (!firstRow.is_active) {
+        res.status(403).json({ error: 'This account is inactive. Contact your institute owner.' });
+        return;
+      }
       res.status(403).json({
-        error: `This account is registered for the ${profileRow.role.toLowerCase()} portal, not the ${portalRole.toLowerCase()} login.`,
+        error: `This account is registered for the ${firstRow.role.toLowerCase()} portal, not the ${portalRole.toLowerCase()} login.`,
       });
       return;
     }
 
-    const { data: authData, error: signInError } = await authClient.auth.signInWithPassword({
-      email: profileRow.auth_email,
-      password,
-    });
+    let profileRow: (typeof candidateRows)[number] | null = null;
+    let authData: Awaited<ReturnType<typeof authClient.auth.signInWithPassword>>['data'] | null =
+      null;
 
-    if (signInError || !authData.session || !authData.user) {
+    for (const candidate of activePortalMatches) {
+      const signInAttempt = await authClient.auth.signInWithPassword({
+        email: candidate.auth_email,
+        password,
+      });
+      if (!signInAttempt.error && signInAttempt.data.session && signInAttempt.data.user) {
+        profileRow = candidate;
+        authData = signInAttempt.data;
+        break;
+      }
+    }
+
+    if (!profileRow || !authData?.session || !authData.user) {
       res.status(401).json({ error: 'Invalid credentials. Please check your ID and password.' });
       return;
     }

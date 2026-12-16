@@ -7,19 +7,19 @@ import {
   todayIstDate,
   validateMeetUrl,
   validateTestMarks,
-} from '../../shared/coachflowRules.ts';
+} from '../../shared/coachflowRules.js';
 import {
   requireAuth,
   requireRole,
   type AuthenticatedRequest,
-} from '../authMiddleware.ts';
+} from '../authMiddleware.js';
 import {
   notifyBatchStudents,
   notifyInstituteOwners,
   recordAuditLog,
-} from '../services/notificationService.ts';
-import { buildOverallStudentReport } from '../services/studentReportService.ts';
-import { getSupabaseAdmin } from '../supabaseAdmin.ts';
+} from '../services/notificationService.js';
+import { buildOverallStudentReport } from '../services/studentReportService.js';
+import { getSupabaseAdmin } from '../supabaseAdmin.js';
 
 export const teacherRouter = Router();
 

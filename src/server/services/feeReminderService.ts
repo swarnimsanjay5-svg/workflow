@@ -10,10 +10,10 @@ import {
   formatIstDate,
   shiftYearMonth,
   todayIstDate,
-} from '../../shared/coachflowRules.ts';
-import type { FeeCycleRenewalResult } from '../../shared/types.ts';
-import { getSupabaseAdmin } from '../supabaseAdmin.ts';
-import { createNotification, notifyInstituteOwners } from './notificationService.ts';
+} from '../../shared/coachflowRules.js';
+import type { FeeCycleRenewalResult } from '../../shared/types.js';
+import { getSupabaseAdmin } from '../supabaseAdmin.js';
+import { createNotification, notifyInstituteOwners } from './notificationService.js';
 
 export function isMissingMonthlyPlanSchemaError(err: { code?: string; message?: string } | null | undefined): boolean {
   if (!err) return false;

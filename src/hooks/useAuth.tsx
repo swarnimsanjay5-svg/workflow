@@ -139,7 +139,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const clean = normalizePathname(path);
       if (!user) {
         if (extractPortalFromPath(clean)) {
-          setRouteNotice('Sign in to access a CoachFlow portal.');
+          setRouteNotice('Sign in to access a Work Flow portal.');
           syncUrl('/login');
           return;
         }
