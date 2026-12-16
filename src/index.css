@@ -1,0 +1,98 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #f8fafc;
+    color: #09090e;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  html.dark,
+  html.dark body {
+    background-color: #020403;
+    color: #f4f7f5;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+html.dark .yagpal-aurora-bg {
+  background-image:
+    radial-gradient(ellipse 75% 48% at 50% -12%, rgba(0, 229, 153, 0.11), transparent 70%),
+    radial-gradient(circle at 88% 82%, rgba(16, 185, 129, 0.06), transparent 45%);
+}
+
+html.dark .yagpal-brand-mesh {
+  background-color: #040806;
+  background-image:
+    radial-gradient(ellipse 90% 55% at 15% 10%, rgba(0, 229, 153, 0.14), transparent 62%),
+    radial-gradient(circle at 85% 90%, rgba(16, 185, 129, 0.08), transparent 50%),
+    radial-gradient(rgba(0, 229, 153, 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+}
+
+html.dark .yagpal-card-elevated {
+  background: linear-gradient(180deg, rgba(14, 21, 18, 0.96) 0%, rgba(8, 12, 10, 0.98) 100%);
+  border-color: rgba(28, 46, 37, 0.95);
+  box-shadow:
+    0 20px 48px -12px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+@keyframes yagpalFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes yagpalToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.yagpal-enter {
+  animation: yagpalFadeUp 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.yagpal-toast {
+  animation: yagpalToastIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yagpal-enter,
+  .yagpal-toast {
+    animation: none !important;
+  }
+}

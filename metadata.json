@@ -1,0 +1,6 @@
+{
+  "name": "CoachFlow",
+  "description": "Coaching Institute Management Portal with Owner, Teacher, and Student portals powered by Supabase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
