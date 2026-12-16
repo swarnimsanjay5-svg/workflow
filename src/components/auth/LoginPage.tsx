@@ -348,9 +348,17 @@ export function LoginPage() {
                   {statusLoading ? 'Checking...' : 'Recheck'}
                 </button>
               </div>
+              {status && (status.missingClientVars.length > 0 || status.missingServerVars.length > 0) && (
+                <p className="mt-1.5 font-mono text-[11px] text-amber-700 dark:text-amber-300">
+                  Missing on server:{' '}
+                  {[...status.missingClientVars, ...status.missingServerVars].join(', ')}
+                </p>
+              )}
               <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-zinc-400">
-                Or switch to the <strong className="dark:text-[#00E599]">Demo Mode</strong> tab to
-                preview Work Flow immediately with sample coaching data.
+                Add these in your hosting dashboard (e.g. Vercel → Settings → Environment Variables)
+                and redeploy, or switch to the{' '}
+                <strong className="dark:text-[#00E599]">Demo Mode</strong> tab to preview Work Flow
+                immediately with sample coaching data.
               </p>
             </div>
           )}

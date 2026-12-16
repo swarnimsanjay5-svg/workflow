@@ -95,11 +95,16 @@ authRouter.get('/status', async (_req, res) => {
 });
 
 authRouter.post('/bootstrap-owner', async (req, res) => {
+  const env = getSupabaseEnvStatus();
   const admin = getSupabaseAdmin();
   const authClient = createSupabaseAuthClient();
   if (!admin || !authClient) {
+    const missing = [...env.missingClientVars, ...env.missingServerVars];
     res.status(503).json({
-      error: 'Supabase is not configured yet. Set the Supabase environment variables first.',
+      error:
+        missing.length > 0
+          ? `Supabase is not configured on the server yet. Missing: ${missing.join(', ')}. Add them in Project Settings → Environment Variables and redeploy.`
+          : 'Supabase is not configured yet. Set the Supabase environment variables first.',
     });
     return;
   }
@@ -289,11 +294,16 @@ authRouter.post('/bootstrap-owner', async (req, res) => {
 });
 
 authRouter.post('/login', async (req, res) => {
+  const env = getSupabaseEnvStatus();
   const admin = getSupabaseAdmin();
   const authClient = createSupabaseAuthClient();
   if (!admin || !authClient) {
+    const missing = [...env.missingClientVars, ...env.missingServerVars];
     res.status(503).json({
-      error: 'Supabase connection is not configured yet. Add your Supabase environment variables first.',
+      error:
+        missing.length > 0
+          ? `Supabase connection is not configured on this deployment. Missing: ${missing.join(', ')}. Add them in Environment Variables and redeploy.`
+          : 'Supabase connection is not configured yet. Add your Supabase environment variables first.',
     });
     return;
   }
